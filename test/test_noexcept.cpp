@@ -128,6 +128,10 @@ check_find_functions()
     static_assert( noexcept( std::declval< const Bitset & >().find_first_off( size_type() ) ), "" );
     static_assert( noexcept( std::declval< const Bitset & >().find_next( size_type() ) ), "" );
     static_assert( noexcept( std::declval< const Bitset & >().find_next_off( size_type() ) ), "" );
+    static_assert( noexcept( std::declval< const Bitset & >().find_last() ), "" );
+    static_assert( noexcept( std::declval< const Bitset & >().find_last_off() ), "" );
+    static_assert( noexcept( std::declval< const Bitset & >().find_previous( size_type() ) ), "" );
+    static_assert( noexcept( std::declval< const Bitset & >().find_previous_off( size_type() ) ), "" );
 }
 
 template< typename Bitset >

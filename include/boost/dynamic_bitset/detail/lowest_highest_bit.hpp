@@ -1,7 +1,7 @@
 // -----------------------------------------------------------
-//                       lowest_bit()
+//               lowest_bit() and highest_bit()
 //
-//          Position of the lowest bit that is set.
+//     Position of the lowest or highest bit that is set.
 //
 //      Copyright (c) 2003-2004, 2008, 2025 Gennaro Prota
 //
@@ -11,12 +11,13 @@
 //
 // -----------------------------------------------------------
 
-#ifndef BOOST_DYNAMIC_BITSET_DETAIL_LOWEST_BIT_HPP
-#define BOOST_DYNAMIC_BITSET_DETAIL_LOWEST_BIT_HPP
+#ifndef BOOST_DYNAMIC_BITSET_DETAIL_LOWEST_HIGHEST_BIT_HPP
+#define BOOST_DYNAMIC_BITSET_DETAIL_LOWEST_HIGHEST_BIT_HPP
 
 #include "boost/assert.hpp"
 #include "boost/core/bit.hpp"
 #include "boost/dynamic_bitset/config.hpp"
+#include <limits>
 #include <type_traits>
 
 namespace boost {
@@ -30,6 +31,16 @@ lowest_bit( T x )
     BOOST_ASSERT( x >= 1 );
 
     return boost::core::countr_zero( static_cast< typename std::make_unsigned< T >::type >( x ) );
+}
+
+template< typename T >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 int
+highest_bit( T x )
+{
+    BOOST_ASSERT( x >= 1 );
+
+    typedef typename std::make_unsigned< T >::type unsigned_type;
+    return ( std::numeric_limits< unsigned_type >::digits - 1 ) - boost::core::countl_zero( static_cast< unsigned_type >( x ) );
 }
 
 }

@@ -20,7 +20,7 @@
 #include "boost/container_hash/hash.hpp"
 #include "boost/core/bit.hpp"
 #include "boost/core/no_exceptions_support.hpp"
-#include "boost/dynamic_bitset/detail/lowest_bit.hpp"
+#include "boost/dynamic_bitset/detail/lowest_highest_bit.hpp"
 #include "boost/throw_exception.hpp"
 #include <algorithm>
 #include <istream>
@@ -1616,6 +1616,56 @@ dynamic_bitset< Block, AllocatorOrContainer >::m_do_find_from( size_type first_b
     return i * bits_per_block + static_cast< size_type >( detail::dynamic_bitset_impl::lowest_bit( *it ^ skipped ) );
 }
 
+// Look for the last bit with value `value`, in the blocks before the one
+// with index end_block.
+template< typename Block, typename AllocatorOrContainer >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 typename dynamic_bitset< Block, AllocatorOrContainer >::size_type
+dynamic_bitset< Block, AllocatorOrContainer >::m_do_find_before( size_type end_block, bool value ) const
+{
+    typedef typename std::iterator_traits< typename buffer_type::const_iterator >::difference_type block_difference_type;
+
+    BOOST_ASSERT( end_block <= num_blocks() );
+
+    const Block                                skipped = value ? Block( 0 ) : Block( -1 );
+    const typename buffer_type::const_iterator first   = m_bits.begin();
+    typename buffer_type::const_iterator       it      = std::next( first, static_cast< block_difference_type >( end_block ) );
+    while ( it != first ) {
+        --it;
+        if ( *it != skipped ) {
+            // *it ^ skipped has a one wherever *it has a bit with value `value`.
+            const size_type i = static_cast< size_type >( std::distance( first, it ) );
+            return i * bits_per_block + static_cast< size_type >( detail::dynamic_bitset_impl::highest_bit( *it ^ skipped ) );
+        }
+    }
+
+    return npos; // not found
+}
+
+// Look for the last bit with value `value` before position pos, in the
+// whole bitset if pos >= size().
+template< typename Block, typename AllocatorOrContainer >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 typename dynamic_bitset< Block, AllocatorOrContainer >::size_type
+dynamic_bitset< Block, AllocatorOrContainer >::m_do_find_previous( size_type pos, bool value ) const
+{
+    if ( pos == 0 || empty() ) {
+        return npos;
+    }
+
+    const size_type last_index       = (std::min)( pos, size() ) - 1;
+    const size_type last_block_index = block_index( last_index );
+    const int       last_bit_index   = bit_index( last_index );
+    const Block     skipped          = value ? Block( 0 ) : Block( -1 );
+
+    // back has a one wherever the block holding bit last_index has a bit
+    // with value `value` at or before it; the bits after it, which include
+    // any unused ones, are cleared.
+    const Block     back             = ( m_bits[ last_block_index ] ^ skipped ) & ( Block( -1 ) >> ( bits_per_block - 1 - last_bit_index ) );
+
+    const bool      found            = m_not_empty( back );
+    return found ? last_block_index * bits_per_block + static_cast< size_type >( detail::dynamic_bitset_impl::highest_bit( back ) )
+                 : m_do_find_before( last_block_index, value );
+}
+
 template< typename Block, typename AllocatorOrContainer >
 BOOST_DYNAMIC_BITSET_CONSTEXPR20 typename dynamic_bitset< Block, AllocatorOrContainer >::size_type
 dynamic_bitset< Block, AllocatorOrContainer >::find_first( size_type pos ) const noexcept
@@ -1679,6 +1729,34 @@ dynamic_bitset< Block, AllocatorOrContainer >::find_next_off( size_type pos ) co
     return pos == npos
              ? npos
              : find_first_off( pos + 1 );
+}
+
+template< typename Block, typename AllocatorOrContainer >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 typename dynamic_bitset< Block, AllocatorOrContainer >::size_type
+dynamic_bitset< Block, AllocatorOrContainer >::find_last() const noexcept
+{
+    return find_previous( npos );
+}
+
+template< typename Block, typename AllocatorOrContainer >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 typename dynamic_bitset< Block, AllocatorOrContainer >::size_type
+dynamic_bitset< Block, AllocatorOrContainer >::find_last_off() const noexcept
+{
+    return find_previous_off( npos );
+}
+
+template< typename Block, typename AllocatorOrContainer >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 typename dynamic_bitset< Block, AllocatorOrContainer >::size_type
+dynamic_bitset< Block, AllocatorOrContainer >::find_previous( size_type pos ) const noexcept
+{
+    return m_do_find_previous( pos, true );
+}
+
+template< typename Block, typename AllocatorOrContainer >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 typename dynamic_bitset< Block, AllocatorOrContainer >::size_type
+dynamic_bitset< Block, AllocatorOrContainer >::find_previous_off( size_type pos ) const noexcept
+{
+    return m_do_find_previous( pos, false );
 }
 
 //-----------------------------------------------------------------------------

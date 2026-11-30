@@ -2042,6 +2042,62 @@ public:
     // -----------------------------------------------------------------------
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        find_next_off( size_type pos ) const noexcept;
 
+    //!     Finds the last set bit in `*this`, if any.
+    //!
+    //!     \return
+    //!     The highest index `i` such that bit `i` is set in `*this`,
+    //!     or `npos` if no such index exists.
+    //!
+    //!     \par Throws
+    //!     Nothing.
+    // -----------------------------------------------------------------------
+    BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        find_last() const noexcept;
+
+    //!     Finds the last unset bit in `*this`, if any.
+    //!
+    //!     \return
+    //!     The highest index `i` such that bit `i` is unset in `*this`,
+    //!     or `npos` if no such index exists.
+    //!
+    //!     \par Throws
+    //!     Nothing.
+    // -----------------------------------------------------------------------
+    BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        find_last_off() const noexcept;
+
+    //!     Finds the last set bit in `*this` with an index < `pos`, if
+    //!     any.
+    //!
+    //!     \param pos The upper bound (exclusively) to start the search
+    //!     from. It can be greater than `size()`, in which case the
+    //!     whole bitset is searched: `find_previous( npos )` is the
+    //!     same as `find_last()`.
+    //!
+    //!     \return
+    //!     The highest index `i` less than `pos` such that bit `i` is
+    //!     set, or `npos` if no such index exists.
+    //!
+    //!     \par Throws
+    //!     Nothing.
+    // -----------------------------------------------------------------------
+    BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        find_previous( size_type pos ) const noexcept;
+
+    //!     Finds the last unset bit in `*this` with an index < `pos`,
+    //!     if any.
+    //!
+    //!     \param pos The upper bound (exclusively) to start the search
+    //!     from. It can be greater than `size()`, in which case the
+    //!     whole bitset is searched: `find_previous_off( npos )` is the
+    //!     same as `find_last_off()`.
+    //!
+    //!     \return
+    //!     The highest index `i` less than `pos` such that bit `i` is
+    //!     unset, or `npos` if no such index exists.
+    //!
+    //!     \par Throws
+    //!     Nothing.
+    // -----------------------------------------------------------------------
+    BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        find_previous_off( size_type pos ) const noexcept;
+
     template< typename B, typename A >
     friend BOOST_DYNAMIC_BITSET_CONSTEXPR20 bool operator==( const dynamic_bitset< B, A > & a, const dynamic_bitset< B, A > & b ) noexcept;
 
@@ -2089,6 +2145,8 @@ private:
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 static bool      m_not_empty( Block x );
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 static bool      m_not_full( Block x );
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        m_do_find_from( size_type first_block, bool value ) const;
+    BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        m_do_find_before( size_type end_block, bool value ) const;
+    BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        m_do_find_previous( size_type pos, bool value ) const;
 
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 int              count_extra_bits() const noexcept;
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 static size_type block_index( size_type pos ) noexcept;

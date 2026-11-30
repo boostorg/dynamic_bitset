@@ -534,6 +534,19 @@ finds_set_bits()
 
 template< typename Bitset >
 constexpr bool
+finds_set_bits_backward()
+{
+    // far is in the third block, between two empty blocks.
+    const std::size_t npos = Bitset::npos;
+    const std::size_t far  = 2 * Bitset::bits_per_block + 1;
+    const Bitset      b    = make_bitset< Bitset >( large_size, { 1, 3, far } );
+
+    return Bitset( large_size ).find_last() == npos && b.find_last() == far && b.find_previous( far ) == 3
+        && b.find_previous( 3 ) == 1 && b.find_previous( 1 ) == npos && b.find_previous( npos ) == far;
+}
+
+template< typename Bitset >
+constexpr bool
 finds_unset_bits()
 {
     // far is in the third block, between two blocks whose bits are all
@@ -547,6 +560,23 @@ finds_unset_bits()
 
     return full.find_first_off() == npos && b.find_first_off() == 1 && b.find_first_off( 2 ) == far
         && b.find_next_off( 1 ) == far && b.find_next_off( far ) == npos && b.find_first_off( large_size ) == npos;
+}
+
+template< typename Bitset >
+constexpr bool
+finds_unset_bits_backward()
+{
+    // far is in the third block, between two blocks whose bits are all
+    // set.
+    const std::size_t npos = Bitset::npos;
+    const std::size_t far  = 2 * Bitset::bits_per_block + 1;
+    Bitset            full( size ); // the unused bits of the last block are zero
+    Bitset            b( large_size );
+    full.set();
+    b.set().reset( 1 ).reset( far );
+
+    return full.find_last_off() == npos && b.find_last_off() == far && b.find_previous_off( far ) == 1
+        && b.find_previous_off( 1 ) == npos && b.find_previous_off( npos ) == far;
 }
 
 // Checks the operations of Iterator, over a bitset equal to
@@ -672,7 +702,9 @@ struct constexpr_tests
     static_assert( compares< Bitset >() );
     static_assert( checks_set_relations< Bitset >() );
     static_assert( finds_set_bits< Bitset >() );
+    static_assert( finds_set_bits_backward< Bitset >() );
     static_assert( finds_unset_bits< Bitset >() );
+    static_assert( finds_unset_bits_backward< Bitset >() );
     static_assert( iterates< Bitset >() );
     static_assert( iterates_in_reverse< Bitset >() );
     static_assert( converts_to_numbers< Bitset >() );

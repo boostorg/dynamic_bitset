@@ -63,6 +63,7 @@ test_container()
     BOOST_TEST_EQ( b.find_first(), 0u );
     BOOST_TEST_EQ( b.find_next( 0 ), 66u );
     BOOST_TEST( b.find_next( 66 ) == bitset_type::npos );
+    BOOST_TEST_EQ( b.find_previous( 66 ), 0u );
     BOOST_TEST_EQ( b.find_first_off(), 1 );
 
     const std::vector< unsigned > blocks( 2, 5u );

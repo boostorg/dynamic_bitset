@@ -438,7 +438,8 @@ run_test_cases()
         Tests::find_first( b, 0, false );
     }
     //=====================================================================
-    // Test find_next, find_next_off, offset find_first and offset find_first_off
+    // Test find_next, find_next_off, offset find_first and offset find_first_off,
+    // and find_previous, find_previous_off, find_last and find_last_off
     {
         // empty bitset
         bitset_type b;
@@ -529,7 +530,7 @@ run_test_cases()
         // only partially used
         const typename bitset_type::size_type bpb      = bitset_type::bits_per_block;
         const typename bitset_type::size_type sz       = 4 * bpb - 1;
-        const typename bitset_type::size_type starts[] = { 0, bpb - 1, bpb, bpb + 1 };
+        const typename bitset_type::size_type starts[] = { 0, bpb - 1, bpb, bpb + 1, sz };
         for ( typename bitset_type::size_type i = 0; i <= sz; ++i ) {
             bitset_type b( sz );
             if ( i < sz ) {

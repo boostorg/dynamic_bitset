@@ -1766,6 +1766,23 @@ struct bitset_test
         } else {
             BOOST_TEST( next_bit_off( b, pos ) == b.find_next_off( pos ) );
         }
+        find_previous( b, pos, value );
+    }
+
+    // Also checks find_last() or find_last_off(), if pos >= b.size().
+    static void
+    find_previous( const Bitset & b, typename Bitset::size_type pos, bool value = true )
+    {
+        typename Bitset::size_type i = pos < b.size() ? pos : b.size();
+        while ( i > 0 && b[ i - 1 ] != value ) {
+            --i;
+        }
+        const typename Bitset::size_type expected = i == 0 ? Bitset::npos : i - 1;
+
+        BOOST_TEST( ( value ? b.find_previous( pos ) : b.find_previous_off( pos ) ) == expected );
+        if ( pos >= b.size() ) {
+            BOOST_TEST( ( value ? b.find_last() : b.find_last_off() ) == expected );
+        }
     }
 
     static void
