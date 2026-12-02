@@ -1694,20 +1694,16 @@ dynamic_bitset< Block, AllocatorOrContainer >::find_first_off( size_type pos ) c
         return npos;
     }
 
-    const size_type blk                = block_index( pos );
-    const int       ind                = bit_index( pos );
-    const Block     fore               = m_bits[ blk ] >> ind;
-    bool            found              = false;
-    int             lowest_off_bit_pos = -1;
-    if ( m_not_full( fore ) ) {
-        lowest_off_bit_pos = detail::dynamic_bitset_impl::lowest_bit( fore ^ Block( -1 ) );
-        // don't consider a zero introduced by m_bits[ blk ] >> ind as found
-        found              = lowest_off_bit_pos <= ( bits_per_block - 1 - ind );
-    }
+    const size_type blk      = block_index( pos );
+    const int       ind      = bit_index( pos );
 
-    const size_type zero_pos = found
-                                 ? pos + lowest_off_bit_pos
-                                 : m_do_find_from( blk + 1, false );
+    // Complement before shifting, so that the zeros the shift brings in
+    // aren't taken for off bits.
+    const Block     fore     = static_cast< Block >( ~m_bits[ blk ] ) >> ind;
+
+    const bool      found    = m_not_empty( fore );
+    const size_type zero_pos = found ? pos + static_cast< size_type >( detail::dynamic_bitset_impl::lowest_bit( fore ) )
+                                     : m_do_find_from( blk + 1, false );
     return zero_pos >= size()
              ? npos
              : zero_pos;
@@ -2250,13 +2246,6 @@ BOOST_DYNAMIC_BITSET_CONSTEXPR20 bool
 dynamic_bitset< Block, AllocatorOrContainer >::m_not_empty( Block x )
 {
     return x != Block( 0 );
-}
-
-template< typename Block, typename AllocatorOrContainer >
-BOOST_DYNAMIC_BITSET_CONSTEXPR20 bool
-dynamic_bitset< Block, AllocatorOrContainer >::m_not_full( Block x )
-{
-    return x != Block( -1 );
 }
 
 template< typename Block, typename AllocatorOrContainer >

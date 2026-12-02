@@ -2143,7 +2143,6 @@ private:
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 void             m_assign_bits( Buffer && bits );
 
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 static bool      m_not_empty( Block x );
-    BOOST_DYNAMIC_BITSET_CONSTEXPR20 static bool      m_not_full( Block x );
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        m_do_find_from( size_type first_block, bool value ) const;
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        m_do_find_before( size_type end_block, bool value ) const;
     BOOST_DYNAMIC_BITSET_CONSTEXPR20 size_type        m_do_find_previous( size_type pos, bool value ) const;
