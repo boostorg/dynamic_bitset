@@ -16,8 +16,10 @@
 #ifndef BOOST_DETAIL_DYNAMIC_BITSET_HPP
 #define BOOST_DETAIL_DYNAMIC_BITSET_HPP
 
+#include "boost/core/no_exceptions_support.hpp"
 #include "boost/dynamic_bitset/config.hpp"
 #include <cstddef>
+#include <ios>
 #include <limits>
 #include <string>
 #include <type_traits>
@@ -237,6 +239,23 @@ bounded_length( const CharT * s, std::size_t n )
         ++length;
     }
     return length;
+}
+
+// Sets the bits of `state` in the error state of `s`, as
+// `s.setstate( state )` does, but swallows the `std::ios_base::failure`
+// that this may throw.
+template< typename Ch, typename Tr >
+void
+setstate_without_throwing( std::basic_ios< Ch, Tr > & s, std::ios_base::iostate state )
+{
+    BOOST_TRY
+    {
+        s.setstate( state );
+    }
+    BOOST_CATCH( ... )
+    {
+    }
+    BOOST_CATCH_END
 }
 
 } // dynamic_bitset_impl

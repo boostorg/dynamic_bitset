@@ -2569,6 +2569,11 @@ operator<<( std::basic_ostream< CharT, Traits > & os, const dynamic_bitset< Bloc
 //!     If the function extracts no characters, it calls `is.setstate(
 //!     std::ios::failbit )`, which may throw `std::ios_base::failure`.
 //!
+//!     If appending a bit throws an exception, the extractor sets
+//!     `std::ios::failbit` in the error state of `is`, then rethrows
+//!     that exception (not `std::ios_base::failure`, even if
+//!     `is.exceptions()` includes `failbit`).
+//!
 //!     \return
 //!     `is`.
 // -----------------------------------------------------------------------

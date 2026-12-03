@@ -1930,18 +1930,9 @@ operator<<( std::basic_ostream< Ch, Tr > & os, const dynamic_bitset< Block, Allo
         }
         BOOST_CATCH( ... )
         {
-            bool rethrow = false;
-            BOOST_TRY
-            {
-                os.setstate( ios_base::badbit );
-            }
-            BOOST_CATCH( ... )
-            {
-                rethrow = true;
-            }
-            BOOST_CATCH_END
-
-            if ( rethrow ) {
+            // As the standard formatted output functions do.
+            detail::dynamic_bitset_impl::setstate_without_throwing( os, ios_base::badbit );
+            if ( ( os.exceptions() & ios_base::badbit ) != ios_base::goodbit ) {
                 BOOST_RETHROW
             }
         }
@@ -2007,21 +1998,16 @@ operator>>( std::basic_istream< Ch, Tr > & is, dynamic_bitset< Block, AllocatorO
             // either no further character is extractable or we can't
             // append to the underlying container (out of memory)
             if ( exceptions_are_from_container ) {
+                // The stream is intact: report the failed extraction with
+                // failbit, and propagate the container's exception even if
+                // is.exceptions() includes failbit.
+                detail::dynamic_bitset_impl::setstate_without_throwing( is, ios_base::failbit );
                 BOOST_RETHROW
             }
 
-            bool rethrow = false;
-            BOOST_TRY
-            {
-                is.setstate( ios_base::badbit );
-            }
-            BOOST_CATCH( ... )
-            {
-                rethrow = true;
-            }
-            BOOST_CATCH_END
-
-            if ( rethrow ) {
+            // As the standard formatted input functions do.
+            detail::dynamic_bitset_impl::setstate_without_throwing( is, ios_base::badbit );
+            if ( ( is.exceptions() & ios_base::badbit ) != ios_base::goodbit ) {
                 BOOST_RETHROW
             }
         }
