@@ -20,7 +20,6 @@
 #include "boost/container_hash/hash.hpp"
 #include "boost/core/bit.hpp"
 #include "boost/core/no_exceptions_support.hpp"
-#include "boost/dynamic_bitset/detail/lowest_highest_bit.hpp"
 #include "boost/throw_exception.hpp"
 #include <algorithm>
 #include <istream>

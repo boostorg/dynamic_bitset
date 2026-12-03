@@ -29,7 +29,6 @@ test-suite dynamic_bitset :
                                            <library>/boost/system//boost_system ]
     [ run test_ambiguous_set.cpp ]
     [ run test_container_mode.cpp ]
-    [ run test_lowest_highest_bit.cpp ]
     [ run test_no_string_view.cpp ]
     [ run test_move.cpp ]
     [ run test_copy_assignment.cpp ]

@@ -16,6 +16,8 @@
 #ifndef BOOST_DETAIL_DYNAMIC_BITSET_HPP
 #define BOOST_DETAIL_DYNAMIC_BITSET_HPP
 
+#include "boost/assert.hpp"
+#include "boost/core/bit.hpp"
 #include "boost/core/no_exceptions_support.hpp"
 #include "boost/dynamic_bitset/config.hpp"
 #include <cstddef>
@@ -239,6 +241,29 @@ bounded_length( const CharT * s, std::size_t n )
         ++length;
     }
     return length;
+}
+
+// Returns the position of the lowest bit that is set in x, which must be
+// positive.
+template< typename T >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 int
+lowest_bit( T x )
+{
+    BOOST_ASSERT( x >= 1 );
+
+    return boost::core::countr_zero( static_cast< typename std::make_unsigned< T >::type >( x ) );
+}
+
+// Returns the position of the highest bit that is set in x, which must
+// be positive.
+template< typename T >
+BOOST_DYNAMIC_BITSET_CONSTEXPR20 int
+highest_bit( T x )
+{
+    BOOST_ASSERT( x >= 1 );
+
+    typedef typename std::make_unsigned< T >::type unsigned_type;
+    return ( std::numeric_limits< unsigned_type >::digits - 1 ) - boost::core::countl_zero( static_cast< unsigned_type >( x ) );
 }
 
 // Sets the bits of `state` in the error state of `s`, as
